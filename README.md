@@ -42,7 +42,7 @@ Data lives in `data/` (gitignored): `app.db` + `uploads/`.
 ## Phase status
 
 - [x] **Phase 1** — Foundation & database (Astro SSR, Tailwind v4, Drizzle schema + migrations, boot smoke test)
-- [ ] **Phase 2** — MDX engine, template, media pipeline
+- [x] **Phase 2** — MDX engine, template, media pipeline (compile-on-write/run-on-read, Callout + ImageFigure, sharp→WebP uploads, traversal-safe serving)
 - [ ] **Phase 3** — Auth + posts CRUD/import API
 - [ ] **Phase 4** — Public reader UI
 - [ ] **Phase 5** — Admin composer UI
