@@ -1,30 +1,75 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
+import { mdxComponents } from '../components/mdx';
+import { compileMdx } from '../lib/mdx-compiler';
+import { renderMdx } from '../lib/mdx-runner';
+import { parseMdxFile } from '../lib/mdx-template';
 import { db } from '../db';
+import { sql } from 'drizzle-orm';
 
-// Phase 1 smoke test: the data dir + DB must be booted. Table may be empty.
-const { sql } = await import('drizzle-orm');
+// Phase 2 smoke test: parse frontmatter → compile (write-time) → run (read-time)
+// → render with the whitelisted component map.
+const sample = `---
+title: "Phase 2 Smoke Test"
+tags: ["Smoke", "#TEST"]
+status: "published"
+---
+
+Rendered **end-to-end** from compile-on-write MDX.
+
+<Callout title="Architecture Note" type="info">
+  Shiki syntax highlighting runs once on write, never on read.
+</Callout>
+
+\`\`\`ts
+const compiled = await compile(bodyMdx, { outputFormat: 'function-body' });
+\`\`\`
+`;
+
+let renderedError: string | null = null;
+let Content: Awaited<ReturnType<typeof renderMdx>>['default'] | null = null;
+let frontmatter: ReturnType<typeof parseMdxFile>['frontmatter'] | null = null;
+
+try {
+  const parsed = parseMdxFile(sample, 'phase-2');
+  frontmatter = parsed.frontmatter;
+  const compiledCode = await compileMdx(parsed.body);
+  const mod = await renderMdx(compiledCode);
+  Content = mod.default;
+} catch (err) {
+  renderedError = err instanceof Error ? err.message : String(err);
+}
+
 const row = db.get<{ c: number }>(sql`select count(*) as c from posts`);
 ---
 
-<BaseLayout title="dialog — stream">
+<BaseLayout title="dialog — phase 2 smoke test">
   <main class="mx-auto max-w-prose px-5 py-section">
     <header class="mb-8">
       <p class="font-mono text-label-sm uppercase tracking-widest text-on-surface-variant">
-        Vol. I &middot; No. 001
+        Phase 2 &middot; MDX Engine
       </p>
       <h1 class="font-display text-display-lg-mobile md:text-display-lg leading-tight">
-        dialog
+        Smoke Test
       </h1>
-      <p class="mt-2 text-body-md text-on-surface-variant">
-        Raw logs, half-baked thoughts, and long-form MDX essays.
-      </p>
     </header>
 
-    <div class="rule-thick pt-4">
-      <p class="font-mono text-mono-sm">
-        ✅ Phase 1 bootstrap: DB connected — posts table has {row?.c ?? 0} row(s).
-      </p>
-    </div>
+    <section class="rule pt-4 font-mono text-mono-sm space-y-1">
+      <p>DB: posts table has {row?.c ?? 0} row(s)</p>
+      <p>Frontmatter: {frontmatter ? JSON.stringify(frontmatter) : '—'}</p>
+      <p>Endpoints: /api/template · /api/preview · /api/upload · /uploads/...</p>
+    </section>
+
+    <hr class="rule my-8" />
+
+    <article class="prose prose-neutral dark:prose-invert max-w-none">
+      {renderedError ? (
+        <p class="font-mono text-mono-sm text-light-error dark:text-dark-error">
+          ❌ {renderedError}
+        </p>
+      ) : (
+        Content && <Content components={mdxComponents} />
+      )}
+    </article>
   </main>
 </BaseLayout>
