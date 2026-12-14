@@ -12,6 +12,7 @@ data/
 .env
 .env.*
 !.env.example
+dialog.env
 
 # logs & misc
 *.log

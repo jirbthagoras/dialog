@@ -44,14 +44,19 @@ Data lives in `data/` (gitignored): `app.db` + `uploads/`.
 The app ships as a lightweight multi-stage Alpine image (~370 MB, 256 MB RAM cap):
 
 ```bash
-cp .env.example .env       # ADMIN_PASSWORD_HASH, SESSION_SECRET, COOKIE_SECURE=true
+# On the server: create the runtime env file (gitignored).
+cp .env.example dialog.env    # ADMIN_PASSWORD_HASH, SESSION_SECRET
+
 docker compose up -d --build
 ```
 
 - Listens on `127.0.0.1:6767` (bound to localhost only — put your tunnel in front)
 - State (SQLite DB + uploads) lives in the named volume `dialog-data`, mounted at `/data`
-- **`.env` is bind-mounted as a file** (`./.env:/app/.env:ro`) rather than passed via `env_file:`, because Docker Compose interpolates `$` in `env_file` values — and an argon2 hash is full of literal `$` segments (`$argon2id$v=19$...`) that would be silently mangled. Mounting it lets the app's own loader read it verbatim.
-- Container paths (`DATA_DIR=/data`, `PORT`, `HOST`) are set in `docker-compose.yml` and always win over `.env`, so data never lands in the ephemeral image filesystem
+- **Two env files, one purpose each:**
+  - `.env` — local `pnpm dev` / `pnpm start` only
+  - `dialog.env` — what the container reads (bind-mounted as `/app/.env`)
+  - Why two? Compose auto-loads `./.env` and `$`-interpolates its values, which mangles argon2 hashes (`$argon2id$v=19$...`) and spews `variable is not set` warnings. `dialog.env` is an inert filename to Compose, so the app's loader reads the hash **verbatim**. On a Docker-only server you simply never create `.env`.
+- Container paths (`DATA_DIR=/data`, `PORT`, `HOST`, `COOKIE_SECURE`) are fixed in `docker-compose.yml` so data always lands in the mounted volume — never the ephemeral image fs
 - The entrypoint chowns `/data` to the unprivileged `node` user, then drops privileges
 - Healthcheck: in-process `fetch('/')` via Node (no curl in the image)
 - Migrations auto-apply on boot

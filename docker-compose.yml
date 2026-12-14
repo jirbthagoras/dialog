@@ -9,18 +9,22 @@ services:
     ports:
       - "127.0.0.1:6767:6767"
     environment:
-      # Container paths/port always win over .env (plain values, no `$`).
+      # Container paths/port always win over the env file (plain values).
       DATA_DIR: /data
       PORT: "6767"
       HOST: 0.0.0.0
-      # Set true when served over HTTPS behind the tunnel (Secure cookie).
-      COOKIE_SECURE: "${COOKIE_SECURE:-true}"
-    # Mount the host .env as a FILE (not env_file:) so Docker does NOT
-    # interpolate `$` in values — argon2 hashes contain literal `$` segments
-    # that env_file would otherwise mangle. The app's own loader reads it.
+      # Served over HTTPS via the tunnel → the session cookie must be Secure.
+      # The app also auto-detects X-Forwarded-Proto; flip to "false" only for
+      # plain-HTTP local testing.
+      COOKIE_SECURE: "true"
+    # Mount a runtime env file as /app/.env inside the container. We use a
+    # dedicated `dialog.env` (NOT `.env`) because Compose auto-loads `./.env`
+    # for its own variable substitution and warns on every `$segment` of an
+    # argon2 hash. Any other filename is inert to Compose, so the app's own
+    # loader reads the hash verbatim.
     volumes:
       - dialog-data:/data
-      - ./.env:/app/.env:ro
+      - ./dialog.env:/app/.env:ro
     deploy:
       resources:
         limits:
