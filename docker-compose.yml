@@ -17,6 +17,9 @@ services:
       # The app also auto-detects X-Forwarded-Proto; flip to "false" only for
       # plain-HTTP local testing.
       COOKIE_SECURE: "true"
+      # Absolute-URL base (RSS links/GUIDs). Falls back to X-Forwarded-Host,
+      # but set it explicitly so the feed never advertises localhost.
+      PUBLIC_ORIGIN: "https://dialog.talularp.my.id"
     # Mount a runtime env file as /app/.env inside the container. We use a
     # dedicated `dialog.env` (NOT `.env`) because Compose auto-loads `./.env`
     # for its own variable substitution and warns on every `$segment` of an

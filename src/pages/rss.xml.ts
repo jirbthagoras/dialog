@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getFeedPosts } from '../lib/queries';
+import { publicOrigin } from '../lib/site';
 
 export const prerender = false;
 
@@ -28,8 +29,8 @@ function mdxToPlainText(rawMdx: string): string {
 /**
  * GET /rss.xml — combined RSS 2.0 feed of published essays and logs.
  */
-export const GET: APIRoute = async ({ url }) => {
-  const site = url.origin;
+export const GET: APIRoute = async ({ request, url }) => {
+  const site = publicOrigin(request, url);
   const items = getFeedPosts(30);
 
   const entries = items
