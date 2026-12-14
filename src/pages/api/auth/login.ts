@@ -7,6 +7,7 @@ import {
   hasUsableHash,
   recordFailure,
   sessionSetCookie,
+  shouldSecureCookie,
   verifyAdminPassword,
 } from '../../../lib/auth';
 
@@ -83,7 +84,7 @@ export const POST: APIRoute = async ({ request, clientAddress, url }) => {
 
   clearFailures(ip);
   const token = await createSessionToken();
-  const secure = url.protocol === 'https:';
+  const secure = shouldSecureCookie(request, url);
 
   if (isFormPost) {
     return new Response(null, {

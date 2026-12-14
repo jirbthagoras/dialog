@@ -39,6 +39,46 @@ pnpm build && pnpm start  # production (standalone node server)
 
 Data lives in `data/` (gitignored): `app.db` + `uploads/`.
 
+## Docker deployment
+
+The app ships as a lightweight multi-stage Alpine image (~370 MB, 256 MB RAM cap):
+
+```bash
+cp .env.example .env       # ADMIN_PASSWORD_HASH, SESSION_SECRET, COOKIE_SECURE=true
+docker compose up -d --build
+```
+
+- Listens on `127.0.0.1:6767` (bound to localhost only — put your tunnel in front)
+- State (SQLite DB + uploads) lives in the named volume `dialog-data`, mounted at `/data`
+- **`.env` is bind-mounted as a file** (`./.env:/app/.env:ro`) rather than passed via `env_file:`, because Docker Compose interpolates `$` in `env_file` values — and an argon2 hash is full of literal `$` segments (`$argon2id$v=19$...`) that would be silently mangled. Mounting it lets the app's own loader read it verbatim.
+- Container paths (`DATA_DIR=/data`, `PORT`, `HOST`) are set in `docker-compose.yml` and always win over `.env`, so data never lands in the ephemeral image filesystem
+- The entrypoint chowns `/data` to the unprivileged `node` user, then drops privileges
+- Healthcheck: in-process `fetch('/')` via Node (no curl in the image)
+- Migrations auto-apply on boot
+
+### Behind Cloudflare Tunnel
+
+Point `cloudflared` at `http://localhost:6767`. Two things matter:
+
+1. **Set `COOKIE_SECURE=true`** in `.env` (or rely on the tunnel's `X-Forwarded-Proto: https`, which the app auto-detects). The session cookie then carries `Secure` even though the container itself sees plain HTTP.
+2. Astro's built-in `checkOrigin` CSRF guard is disabled (`astro.config.mjs`) — behind a TLS-terminating proxy it rejects legitimate form POSTs because `Origin` (public HTTPS) ≠ `Host` (internal HTTP). CSRF is instead covered by the session cookie being `SameSite=Lax`: cross-site POSTs cannot carry the admin session, and every mutating `/api/*` route requires it.
+
+### Generating the admin password hash
+
+```bash
+node -e "import('@node-rs/argon2').then(m=>m.hash('your-password')).then(console.log)"
+```
+
+### Backups
+
+SQLite runs in WAL mode — don't just `cp` the DB file. Use the online backup:
+
+```bash
+docker exec dialog node -e "const s=require('better-sqlite3')('/data/dialog.db',{readonly:true}); s.backup('/data/backup.db').then(()=>console.log('done'))"
+```
+
+(Hot-backup API; safe while the server is running.) Or stop the container and copy `/data/` wholesale.
+
 ## Phase status
 
 - [x] **Phase 1** — Foundation & database (Astro SSR, Tailwind v4, Drizzle schema + migrations, boot smoke test)

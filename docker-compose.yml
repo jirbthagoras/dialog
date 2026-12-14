@@ -1,0 +1,35 @@
+services:
+  dialog:
+    build: .
+    image: dialog:latest
+    container_name: dialog
+    restart: unless-stopped
+    # Cloudflare Tunnel (cloudflared, run outside this compose stack)
+    # reaches the app on this localhost port. Not exposed to the LAN.
+    ports:
+      - "127.0.0.1:6767:6767"
+    environment:
+      # Container paths/port always win over .env (plain values, no `$`).
+      DATA_DIR: /data
+      PORT: "6767"
+      HOST: 0.0.0.0
+      # Set true when served over HTTPS behind the tunnel (Secure cookie).
+      COOKIE_SECURE: "${COOKIE_SECURE:-true}"
+    # Mount the host .env as a FILE (not env_file:) so Docker does NOT
+    # interpolate `$` in values — argon2 hashes contain literal `$` segments
+    # that env_file would otherwise mangle. The app's own loader reads it.
+    volumes:
+      - dialog-data:/data
+      - ./.env:/app/.env:ro
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  dialog-data:

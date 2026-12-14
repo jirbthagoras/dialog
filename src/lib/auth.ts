@@ -91,9 +91,28 @@ export function sessionSetCookie(token: string, secure: boolean): string {
   return `${SESSION_COOKIE}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${SESSION_TTL_SECONDS}${secure ? '; Secure' : ''}`;
 }
 
+/**
+ * Decide whether the session cookie should carry `Secure`.
+ *
+ * Behind a TLS-terminating proxy (e.g. Cloudflare Tunnel) the app sees plain
+ * HTTP, so `url.protocol` alone is wrong. Resolution order:
+ *   1. COOKIE_SECURE env override (explicit "true"/"false")
+ *   2. X-Forwarded-Proto header from the proxy
+ *   3. the request URL protocol
+ */
+export function shouldSecureCookie(request: Request, url: URL): boolean {
+  const override = optionalEnv('COOKIE_SECURE');
+  if (override !== undefined) {
+    return override === 'true' || override === '1';
+  }
+  const forwarded = request.headers.get('x-forwarded-proto');
+  if (forwarded) return forwarded.split(',')[0]!.trim() === 'https';
+  return url.protocol === 'https:';
+}
+
 /** Build the Set-Cookie header that clears the session. */
-export function sessionClearCookie(): string {
-  return `${SESSION_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`;
+export function sessionClearCookie(secure = false): string {
+  return `${SESSION_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure ? '; Secure' : ''}`;
 }
 
 /* ── In-memory rate limiter ────────────────────────────────────────────────── */

@@ -12,6 +12,7 @@ const {
   isAdminRequest,
   sessionSetCookie,
   sessionClearCookie,
+  shouldSecureCookie,
   checkRateLimit,
   recordFailure,
   clearFailures,
@@ -64,6 +65,63 @@ describe('cookie headers', () => {
 
   it('clears with Max-Age=0', () => {
     assert.match(sessionClearCookie(), /Max-Age=0/);
+  });
+
+  it('clear cookie mirrors the Secure flag', () => {
+    assert.match(sessionClearCookie(true), /Max-Age=0; Secure/);
+    assert.doesNotMatch(sessionClearCookie(false), /Secure/);
+  });
+});
+
+describe('shouldSecureCookie', () => {
+  const req = (headers: Record<string, string> = {}) =>
+    new Request('http://internal:6767/api/auth/login', { headers });
+  const httpUrl = new URL('http://internal:6767/api/auth/login');
+  const httpsUrl = new URL('https://blog.example/api/auth/login');
+
+  const withEnv = (value: string | undefined, fn: () => void) => {
+    const prev = process.env.COOKIE_SECURE;
+    if (value === undefined) delete process.env.COOKIE_SECURE;
+    else process.env.COOKIE_SECURE = value;
+    try {
+      fn();
+    } finally {
+      if (prev === undefined) delete process.env.COOKIE_SECURE;
+      else process.env.COOKIE_SECURE = prev;
+    }
+  };
+
+  it('honours COOKIE_SECURE=true even over plain http (tunnel)', () => {
+    withEnv('true', () => assert.equal(shouldSecureCookie(req(), httpUrl), true));
+  });
+
+  it('honours COOKIE_SECURE=false even over https', () => {
+    withEnv('false', () => assert.equal(shouldSecureCookie(req(), httpsUrl), false));
+  });
+
+  it('auto-detects https via X-Forwarded-Proto', () => {
+    withEnv(undefined, () =>
+      assert.equal(
+        shouldSecureCookie(req({ 'x-forwarded-proto': 'https' }), httpUrl),
+        true,
+      ),
+    );
+  });
+
+  it('handles a comma-separated X-Forwarded-Proto', () => {
+    withEnv(undefined, () =>
+      assert.equal(
+        shouldSecureCookie(req({ 'x-forwarded-proto': 'https, http' }), httpUrl),
+        true,
+      ),
+    );
+  });
+
+  it('falls back to the request URL protocol', () => {
+    withEnv(undefined, () => {
+      assert.equal(shouldSecureCookie(req(), httpsUrl), true);
+      assert.equal(shouldSecureCookie(req(), httpUrl), false);
+    });
   });
 });
 
