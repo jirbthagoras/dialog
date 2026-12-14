@@ -47,7 +47,11 @@ The app ships as a lightweight multi-stage Alpine image (~370 MB, 256 MB RAM cap
 # On the server: create the runtime env file (gitignored).
 cp .env.example dialog.env    # ADMIN_PASSWORD_HASH, SESSION_SECRET
 
-docker compose up -d --build
+# Recommended: bring the stack up via the helper (avoids Compose warnings).
+./scripts/up.sh --build
+
+# ...or run Compose directly — the helper is just a thin wrapper around:
+#   docker compose --env-file /dev/null up -d
 ```
 
 - Listens on `127.0.0.1:6767` (bound to localhost only — put your tunnel in front)
@@ -55,7 +59,7 @@ docker compose up -d --build
 - **Two env files, one purpose each:**
   - `.env` — local `pnpm dev` / `pnpm start` only
   - `dialog.env` — what the container reads (bind-mounted as `/app/.env`)
-  - Why two? Compose auto-loads `./.env` and `$`-interpolates its values, which mangles argon2 hashes (`$argon2id$v=19$...`) and spews `variable is not set` warnings. `dialog.env` is an inert filename to Compose, so the app's loader reads the hash **verbatim**. On a Docker-only server you simply never create `.env`.
+- **Why the `scripts/up.sh` helper?** An argon2 hash contains literal `$` segments (`$argon2id$v=19$...`). Compose auto-loads `./.env` for variable substitution and treats each `$segment` as an unset variable, printing a dozen `WARN[0000] The "argon2id" variable is not set` lines. `scripts/up.sh` passes `--env-file <empty>` to Compose, which suppresses the `.env` auto-load entirely; the container still gets the real hash from its `dialog.env` mount. On a Docker-only server you can also just not create `.env` — same result.
 - Container paths (`DATA_DIR=/data`, `PORT`, `HOST`, `COOKIE_SECURE`) are fixed in `docker-compose.yml` so data always lands in the mounted volume — never the ephemeral image fs
 - The entrypoint chowns `/data` to the unprivileged `node` user, then drops privileges
 - Healthcheck: in-process `fetch('/')` via Node (no curl in the image)
