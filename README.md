@@ -44,5 +44,5 @@ Data lives in `data/` (gitignored): `app.db` + `uploads/`.
 - [x] **Phase 1** — Foundation & database (Astro SSR, Tailwind v4, Drizzle schema + migrations, boot smoke test)
 - [x] **Phase 2** — MDX engine, template, media pipeline (compile-on-write/run-on-read, Callout + ImageFigure, sharp→WebP uploads, traversal-safe serving)
 - [x] **Phase 3** — Stealth single-admin auth + posts CRUD / `.mdx` import API (argon2/bcrypt, JWT cookie, rate limiting, middleware guards, cursor pagination)
-- [ ] **Phase 4** — Public reader UI
+- [x] **Phase 4** — Public reader UI (broadsheet masthead + theme toggle, unified stream, /logs, /blog, essay detail w/ TOC, log permalinks, RSS 2.0, 404, stealth-preserving admin affordances)
 - [ ] **Phase 5** — Admin composer UI
