@@ -1,0 +1,20 @@
+---
+import AdminLayout from '../../components/layout/AdminLayout.astro';
+import ComposerShell from '../../components/editor/ComposerShell';
+
+const modeParam = Astro.url.searchParams.get('mode');
+const initialMode = modeParam === 'blog' ? 'blog' : 'log';
+---
+
+<AdminLayout title="New Entry">
+  <div class="space-y-6">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h1 class="font-display text-headline-lg">New Entry</h1>
+      <a href="/admin" class="font-mono text-label-sm uppercase tracking-widest text-on-surface-variant hover:text-primary">
+        ← Dashboard
+      </a>
+    </div>
+
+    <ComposerShell initialMode={initialMode} client:load />
+  </div>
+</AdminLayout>

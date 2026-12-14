@@ -1,0 +1,61 @@
+---
+import AdminLayout from '../../../components/layout/AdminLayout.astro';
+import LogComposer from '../../../components/editor/LogComposer';
+import BlogEditor from '../../../components/editor/BlogEditor';
+import { getPost } from '../../../lib/posts';
+
+const { id } = Astro.params;
+const post = id ? getPost(id) : undefined;
+
+if (!post) {
+  return Astro.rewrite('/404');
+}
+
+let tags: string[] = [];
+try {
+  tags = JSON.parse(post.tags) as string[];
+} catch {
+  /* ignore */
+}
+
+const isBlog = post.kind === 'blog';
+---
+
+<AdminLayout title={`Edit ${isBlog ? 'Essay' : 'Log'}`}>
+  <div class="space-y-6">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h1 class="font-display text-headline-lg">
+        Edit {isBlog ? 'Essay' : 'Log'}
+      </h1>
+      <a href="/admin" class="font-mono text-label-sm uppercase tracking-widest text-on-surface-variant hover:text-primary">
+        ← Dashboard
+      </a>
+    </div>
+
+    {isBlog ? (
+      <BlogEditor
+        initial={{
+          id: post.id,
+          title: post.title,
+          slug: post.slug,
+          summary: post.summary,
+          rawMdx: post.rawMdx,
+          tags,
+          status: post.status,
+        }}
+        client:load
+      />
+    ) : (
+      <LogComposer
+        initial={{
+          id: post.id,
+          rawMdx: post.rawMdx,
+          title: post.title,
+          tags,
+          status: post.status,
+        }}
+        client:load
+      />
+    )}
+  </div>
+</AdminLayout>

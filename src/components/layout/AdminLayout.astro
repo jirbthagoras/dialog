@@ -1,0 +1,71 @@
+---
+/**
+ * Admin chrome: wordmark, "View Stream" link, theme toggle and logout.
+ * Middleware guarantees only a signed-in admin reaches these pages, so this
+ * layout may safely render admin affordances (never used on public pages).
+ */
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} — Editorial Desk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Geist:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem('dialog-theme');
+          var dark = stored
+            ? stored === 'dark'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (dark) document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-dvh bg-background font-body text-on-background">
+    <header class="border-b border-outline-variant">
+      <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-page-margin py-3">
+        <a href="/admin" class="font-display text-headline-sm leading-none">The Daily Mind</a>
+        <nav class="flex items-center gap-4 font-mono text-label-sm uppercase tracking-widest text-on-surface-variant">
+          <a href="/" class="hover:text-primary">View Stream ↗</a>
+          <button type="button" data-theme-toggle aria-label="Toggle theme" class="hover:text-primary">
+            Contrast
+          </button>
+          <form method="post" action="/api/auth/logout" class="inline">
+            <button type="submit" class="uppercase tracking-widest hover:text-primary">Logout</button>
+          </form>
+        </nav>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-5xl px-page-margin py-8">
+      <slot />
+    </main>
+
+    <script is:inline>
+      document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var root = document.documentElement;
+          var dark = root.classList.toggle('dark');
+          try {
+            localStorage.setItem('dialog-theme', dark ? 'dark' : 'light');
+          } catch (e) {}
+        });
+      });
+    </script>
+  </body>
+</html>

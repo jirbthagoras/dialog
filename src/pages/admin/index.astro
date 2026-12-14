@@ -1,35 +1,67 @@
 ---
-import BaseLayout from '../../components/layout/BaseLayout.astro';
+import AdminLayout from '../../components/layout/AdminLayout.astro';
+import Desk from '../../components/editor/Desk';
+import LogComposer from '../../components/editor/LogComposer';
+import { getStream } from '../../lib/queries';
+import { db, media as mediaTable } from '../../db';
+import { desc } from 'drizzle-orm';
 
-// Placeholder — the real dashboard arrives in Phase 5.
-// Middleware guarantees only a signed-in admin ever sees this page.
-import { listPosts } from '../../lib/posts';
+// Middleware guarantees admin-only access here.
+const { items } = getStream({ limit: 200 }, true /* includeDrafts */);
 
-const { items } = listPosts({ limit: 10, includeDrafts: true });
+const rows = items.map((p) => {
+  let tags: string[] = [];
+  try {
+    tags = JSON.parse(p.tags) as string[];
+  } catch {
+    /* ignore */
+  }
+  return {
+    id: p.id,
+    kind: p.kind,
+    title: p.title,
+    slug: p.slug,
+    status: p.status,
+    createdAt: p.createdAt,
+    updatedAt: p.updatedAt,
+    excerpt: p.rawMdx.replace(/\s+/g, ' ').slice(0, 80),
+    tags,
+  };
+});
+
+const mediaRows = db.select().from(mediaTable).orderBy(desc(mediaTable.createdAt)).limit(100).all();
+const media = mediaRows.map((m) => ({
+  id: m.id,
+  url: `/uploads/${m.relativePath}`,
+  filename: m.filename,
+  relativePath: m.relativePath,
+  width: m.width,
+  height: m.height,
+  sizeBytes: m.sizeBytes,
+  markdown: `![${m.altText ?? ''}](/uploads/${m.relativePath})`,
+}));
+
+const rssMega = process.memoryUsage().rss / 1024 / 1024;
 ---
 
-<BaseLayout title="dialog — editorial desk" noindex>
-  <main class="mx-auto max-w-3xl px-5 py-section">
-    <h1 class="font-display text-headline-lg">Editorial Desk</h1>
-    <p class="mt-2 font-mono text-mono-sm text-on-surface-variant">
-      Phase 3 stub — dashboard UI lands in Phase 5.
-    </p>
-    <div class="mt-8 rule pt-4">
-      <p class="font-mono text-mono-sm">
-        {items.length} post(s) in the database.
+<AdminLayout title="Editorial Desk">
+  <div class="space-y-6">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h1 class="font-display text-headline-lg">Editorial Desk</h1>
+      <p class="font-mono text-mono-sm text-on-surface-variant">
+        SQLite WAL · RSS {rssMega.toFixed(0)} MB
       </p>
-      <ul class="mt-4 space-y-2">
-        {items.map((p) => (
-          <li class="font-mono text-mono-sm">
-            [{p.kind}] {p.status} — {p.title ?? p.rawMdx.slice(0, 40)}
-          </li>
-        ))}
-      </ul>
     </div>
-    <form method="post" action="/api/auth/logout" class="mt-8">
-      <button type="submit" class="rounded-sm border border-outline px-3 py-1 font-label text-label-sm uppercase tracking-wider">
-        Logout
-      </button>
-    </form>
-  </main>
-</BaseLayout>
+
+    <details class="rounded-sm border border-outline-variant" open={rows.length === 0}>
+      <summary class="cursor-pointer px-4 py-2 font-mono text-label-sm uppercase tracking-widest text-on-surface-variant">
+        Quick log — drop a thought, no title needed
+      </summary>
+      <div class="border-t border-outline-variant p-4">
+        <LogComposer client:load />
+      </div>
+    </details>
+
+    <Desk posts={rows} media={media} client:load />
+  </div>
+</AdminLayout>
