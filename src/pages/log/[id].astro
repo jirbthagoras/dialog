@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import Masthead from '../../components/layout/Masthead.astro';
+import Footer from '../../components/layout/Footer.astro';
+import { mdxComponents } from '../../components/mdx';
+import { renderMdx } from '../../lib/mdx-runner';
+import { getPublishedLog, getArchive, getTagCounts } from '../../lib/queries';
+import { getPost } from '../../lib/posts';
+import { formatDateTime } from '../../lib/format';
+
+const { id } = Astro.params;
+
+let post = id ? getPublishedLog(id) : undefined;
+if (!post && id && Astro.locals.isAdmin) {
+  const maybe = getPost(id);
+  if (maybe?.kind === 'log') post = maybe;
+}
+
+if (!post) {
+  return Astro.rewrite('/404');
+}
+
+const tags = JSON.parse(post.tags) as string[];
+const Content = (await renderMdx(post.compiledCode, `${post.id}:${post.updatedAt}`)).default;
+const tagCounts = getTagCounts();
+const archive = getArchive();
+const isAdmin = Astro.locals.isAdmin;
+---
+
+<BaseLayout
+  title={post.title ?? `Log ${formatDateTime(post.createdAt)}`}
+  description={post.rawMdx.slice(0, 160)}
+>
+  <Masthead active="logs" />
+
+  <main class="mx-auto max-w-2xl px-page-margin py-10">
+    <a
+      href="/logs"
+      class="inline-flex items-center gap-1 font-mono text-mono-sm text-on-surface-variant transition-colors hover:text-primary"
+    >
+      &larr; Back to logs
+    </a>
+
+    <article class="mt-6 border border-outline-variant rounded-sm p-6">
+      <div class="flex items-baseline justify-between font-mono text-mono-sm text-on-surface-variant">
+        <span class="uppercase tracking-widest text-primary">Log</span>
+        <span>
+          <span class="text-outline">//</span>
+          <time datetime={new Date(post.createdAt).toISOString()}>{formatDateTime(post.createdAt)}</time>
+        </span>
+      </div>
+
+      {post.title && (
+        <h1 class="mt-3 font-display text-headline-sm">{post.title}</h1>
+      )}
+
+      {post.status === 'draft' && (
+        <p class="mt-3 rounded-sm border border-light-error px-3 py-2 font-mono text-mono-sm text-light-error dark:border-dark-error dark:text-dark-error">
+          DRAFT — not publicly visible.
+        </p>
+      )}
+
+      <div class="prose prose-neutral dark:prose-invert mt-4 max-w-none">
+        <Content components={mdxComponents} />
+      </div>
+
+      {tags.length > 0 && (
+        <ul class="mt-4 flex flex-wrap gap-2 font-mono text-mono-sm">
+          {tags.map((t) => (
+            <li>
+              <a href={`/?tag=${encodeURIComponent(t)}`} class="text-primary hover:underline">#{t}</a>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {isAdmin && (
+        <a
+          href={`/admin/edit/${post.id}`}
+          class="mt-4 inline-block font-mono text-label-sm uppercase tracking-widest text-on-surface-variant hover:text-primary"
+        >
+          Edit this log
+        </a>
+      )}
+    </article>
+  </main>
+
+  <Footer tags={tagCounts} archive={archive} />
+</BaseLayout>

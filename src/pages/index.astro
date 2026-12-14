@@ -1,75 +1,16 @@
 ---
-import BaseLayout from '../components/layout/BaseLayout.astro';
-import { mdxComponents } from '../components/mdx';
-import { compileMdx } from '../lib/mdx-compiler';
-import { renderMdx } from '../lib/mdx-runner';
-import { parseMdxFile } from '../lib/mdx-template';
-import { db } from '../db';
-import { sql } from 'drizzle-orm';
+import StreamLayout from '../components/layout/StreamLayout.astro';
 
-// Phase 2 smoke test: parse frontmatter → compile (write-time) → run (read-time)
-// → render with the whitelisted component map.
-const sample = `---
-title: "Phase 2 Smoke Test"
-tags: ["Smoke", "#TEST"]
-status: "published"
+const kindParam = Astro.url.searchParams.get('kind');
+const kind = kindParam === 'log' || kindParam === 'blog' ? kindParam : undefined;
+
+const tagParam = Astro.url.searchParams.get('tag');
+const tag = tagParam ? tagParam.trim().toLowerCase().replace(/^#/, '') || undefined : undefined;
+
+const limitParam = Number(Astro.url.searchParams.get('limit'));
+const limit = Number.isFinite(limitParam) && limitParam > 0 ? Math.min(limitParam, 100) : undefined;
+
+const heading = tag ? `#${tag}` : kind === 'log' ? 'Logs' : kind === 'blog' ? 'Essays' : 'Stream';
 ---
 
-Rendered **end-to-end** from compile-on-write MDX.
-
-<Callout title="Architecture Note" type="info">
-  Shiki syntax highlighting runs once on write, never on read.
-</Callout>
-
-\`\`\`ts
-const compiled = await compile(bodyMdx, { outputFormat: 'function-body' });
-\`\`\`
-`;
-
-let renderedError: string | null = null;
-let Content: Awaited<ReturnType<typeof renderMdx>>['default'] | null = null;
-let frontmatter: ReturnType<typeof parseMdxFile>['frontmatter'] | null = null;
-
-try {
-  const parsed = parseMdxFile(sample, 'phase-2');
-  frontmatter = parsed.frontmatter;
-  const compiledCode = await compileMdx(parsed.body);
-  const mod = await renderMdx(compiledCode);
-  Content = mod.default;
-} catch (err) {
-  renderedError = err instanceof Error ? err.message : String(err);
-}
-
-const row = db.get<{ c: number }>(sql`select count(*) as c from posts`);
----
-
-<BaseLayout title="dialog — phase 2 smoke test">
-  <main class="mx-auto max-w-prose px-5 py-section">
-    <header class="mb-8">
-      <p class="font-mono text-label-sm uppercase tracking-widest text-on-surface-variant">
-        Phase 2 &middot; MDX Engine
-      </p>
-      <h1 class="font-display text-display-lg-mobile md:text-display-lg leading-tight">
-        Smoke Test
-      </h1>
-    </header>
-
-    <section class="rule pt-4 font-mono text-mono-sm space-y-1">
-      <p>DB: posts table has {row?.c ?? 0} row(s)</p>
-      <p>Frontmatter: {frontmatter ? JSON.stringify(frontmatter) : '—'}</p>
-      <p>Endpoints: /api/template · /api/preview · /api/upload · /uploads/...</p>
-    </section>
-
-    <hr class="rule my-8" />
-
-    <article class="prose prose-neutral dark:prose-invert max-w-none">
-      {renderedError ? (
-        <p class="font-mono text-mono-sm text-light-error dark:text-dark-error">
-          ❌ {renderedError}
-        </p>
-      ) : (
-        Content && <Content components={mdxComponents} />
-      )}
-    </article>
-  </main>
-</BaseLayout>
+<StreamLayout kind={kind} tag={tag} limit={limit} heading={heading} active="stream" />

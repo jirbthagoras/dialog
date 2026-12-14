@@ -1,0 +1,55 @@
+---
+import type { ArchiveGroup, TagCount } from '../../lib/queries';
+import { formatMonthLabel } from '../../lib/format';
+
+interface Props {
+  tags: TagCount[];
+  archive: ArchiveGroup[];
+}
+
+const { tags, archive } = Astro.props;
+---
+
+<footer class="mx-auto mt-section max-w-6xl px-page-margin pb-10">
+  <div class="rule grid gap-8 pt-6 md:grid-cols-3">
+    <section>
+      <h2 class="font-label text-label-lg uppercase tracking-wider">Colophon</h2>
+      <p class="mt-3 text-body-sm text-on-surface-variant">
+        A personal notebook and broadsheet running on Astro SSR + SQLite. No
+        trackers, no comments, no algorithmic feed.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="font-label text-label-lg uppercase tracking-wider">Topic Index</h2>
+      <ul class="mt-3 flex flex-wrap gap-x-3 gap-y-1 font-mono text-mono-sm">
+        {tags.length === 0 && <li class="text-on-surface-variant">No tags yet.</li>}
+        {tags.map((t) => (
+          <li>
+            <a href={`/?tag=${encodeURIComponent(t.tag)}`} class="text-on-surface-variant transition-colors hover:text-primary">
+              #{t.tag} ({t.count})
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="font-label text-label-lg uppercase tracking-wider">Archive</h2>
+      <ul class="mt-3 space-y-1 font-mono text-mono-sm">
+        {archive.length === 0 && <li class="text-on-surface-variant">Nothing archived yet.</li>}
+        {archive.map((g) => (
+          <li class="flex justify-between text-on-surface-variant">
+            <span>{formatMonthLabel(new Date(g.year, g.month - 1, 1).getTime())}</span>
+            <span>{g.count} entries</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+
+  <div class="rule mt-8 flex flex-col items-center justify-between gap-2 pt-5 font-mono text-label-sm uppercase tracking-widest text-on-surface-variant sm:flex-row">
+    <span>{new Date().getFullYear()} &copy; The Daily Mind &middot; Personal Log &amp; MDX Broadsheet</span>
+    <a href="/rss.xml" class="transition-colors hover:text-primary">RSS 2.0 Feed</a>
+  </div>
+</footer>

@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import Masthead from '../components/layout/Masthead.astro';
+---
+
+<BaseLayout title="Not found" description="This page does not exist.">
+  <Masthead active="stream" />
+  <main class="mx-auto max-w-2xl px-page-margin py-section text-center">
+    <p class="font-mono text-label-sm uppercase tracking-widest text-on-surface-variant">404</p>
+    <h1 class="mt-3 font-display text-display-lg-mobile md:text-display-lg">Off the record</h1>
+    <p class="mt-3 text-body-md text-on-surface-variant">
+      This page never made it to print.
+    </p>
+    <a
+      href="/"
+      class="mt-6 inline-block rounded-sm border border-on-background px-4 py-2 font-label text-label-lg uppercase tracking-wider transition-colors duration-state-change hover:bg-on-background hover:text-background"
+    >
+      Back to the stream
+    </a>
+  </main>
+</BaseLayout>

@@ -1,0 +1,108 @@
+---
+import type { Post } from '../../db/schema';
+import { mdxComponents } from '../mdx';
+import { renderMdx } from '../../lib/mdx-runner';
+import { formatDate, formatDateTime } from '../../lib/format';
+import { readingTimeMinutes } from '../../lib/reading-time';
+
+/**
+ * Polymorphic stream card.
+ *  - Logs render their MDX inline in full (with the `LOG //` marker).
+ *  - Essays render as a summary card linking to /blog/[slug].
+ */
+interface Props {
+  post: Post;
+  headingLevel?: 'h1' | 'h2';
+}
+
+const { post, headingLevel = 'h2' } = Astro.props;
+const isAdmin = Astro.locals.isAdmin;
+
+const tags = JSON.parse(post.tags) as string[];
+const minutes = readingTimeMinutes(post.rawMdx);
+---
+
+{post.kind === 'log' ? (
+  <article class="border-b border-outline-variant py-6" data-kind="log">
+    <div class="flex items-baseline justify-between font-mono text-mono-sm text-on-surface-variant">
+      <span class="uppercase tracking-widest text-primary">Log</span>
+      <span>
+        <span class="text-outline">//</span>
+        <time datetime={new Date(post.createdAt).toISOString()}>{formatDateTime(post.createdAt)}</time>
+      </span>
+    </div>
+
+    <div class="prose prose-neutral dark:prose-invert mt-3 max-w-none text-body-md">
+      {await renderMdx(post.compiledCode, `${post.id}:${post.updatedAt}`).then(
+        (mod) => <mod.default components={mdxComponents} />,
+      )}
+    </div>
+
+    {tags.length > 0 && (
+      <ul class="mt-3 flex flex-wrap gap-2 font-mono text-mono-sm">
+        {tags.map((t) => (
+          <li>
+            <a href={`/?tag=${encodeURIComponent(t)}`} class="text-primary hover:underline">#{t}</a>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    {isAdmin && (
+      <a
+        href={`/admin/edit/${post.id}`}
+        class="mt-2 inline-block font-mono text-label-sm uppercase tracking-widest text-on-surface-variant hover:text-primary"
+      >
+        Edit
+      </a>
+    )}
+  </article>
+) : (
+  <article class="border-b border-outline-variant py-6" data-kind="blog">
+    <p class="font-mono text-mono-sm text-on-surface-variant">
+      <span class="uppercase tracking-widest text-primary">Essay</span>
+      <span class="px-1">&middot;</span>
+      <time datetime={new Date(post.createdAt).toISOString()}>{formatDate(post.createdAt)}</time>
+      <span class="px-1">&middot;</span>
+      <span>{minutes} min read</span>
+      {tags.length > 0 && (
+        <span class="px-1">
+          &middot; {tags.map((t) => `#${t}`).join(' ')}
+        </span>
+      )}
+    </p>
+
+    {headingLevel === 'h1' ? (
+      <h1 class="mt-2 font-display text-headline-md leading-tight">
+        <a href={`/blog/${post.slug}`} class="transition-colors hover:text-primary">{post.title}</a>
+      </h1>
+    ) : (
+      <h2 class="mt-2 font-display text-headline-md leading-tight">
+        <a href={`/blog/${post.slug}`} class="transition-colors hover:text-primary">{post.title}</a>
+      </h2>
+    )}
+
+    {post.summary && (
+      <p class="mt-2 max-w-2xl text-body-md text-on-surface-variant">{post.summary}</p>
+    )}
+
+    <a
+      href={`/blog/${post.slug}`}
+      class="mt-3 inline-flex items-center gap-1 font-label text-label-lg uppercase tracking-wider text-primary transition-colors hover:underline"
+    >
+      Read essay
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </svg>
+    </a>
+
+    {isAdmin && (
+      <a
+        href={`/admin/edit/${post.id}`}
+        class="ml-4 font-mono text-label-sm uppercase tracking-widest text-on-surface-variant hover:text-primary"
+      >
+        Edit
+      </a>
+    )}
+  </article>
+)}

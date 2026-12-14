@@ -1,0 +1,14 @@
+---
+import StreamLayout from '../components/layout/StreamLayout.astro';
+
+const tagParam = Astro.url.searchParams.get('tag');
+const tag = tagParam ? tagParam.trim().toLowerCase().replace(/^#/, '') || undefined : undefined;
+---
+
+<StreamLayout
+  kind="log"
+  tag={tag}
+  heading={tag ? `Logs tagged #${tag}` : 'Logs'}
+  active="logs"
+  title="Logs"
+/>

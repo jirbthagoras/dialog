@@ -1,0 +1,127 @@
+---
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import Masthead from '../../components/layout/Masthead.astro';
+import Footer from '../../components/layout/Footer.astro';
+import { mdxComponents } from '../../components/mdx';
+import { renderMdx } from '../../lib/mdx-runner';
+import { getAnyEssayBySlug, getPublishedEssay, getArchive, getTagCounts } from '../../lib/queries';
+import { extractToc } from '../../lib/toc';
+import { formatDate } from '../../lib/format';
+import { readingTimeMinutes } from '../../lib/reading-time';
+
+const { slug } = Astro.params;
+
+// Published essay, or (admin only) a draft preview.
+let post = slug ? getPublishedEssay(slug) : undefined;
+if (!post && slug && Astro.locals.isAdmin) {
+  post = getAnyEssayBySlug(slug);
+}
+
+if (!post) {
+  return Astro.rewrite('/404');
+}
+
+const tags = JSON.parse(post.tags) as string[];
+const minutes = readingTimeMinutes(post.rawMdx);
+const Content = (await renderMdx(post.compiledCode, `${post.id}:${post.updatedAt}`)).default;
+const toc = extractToc(post.compiledCode);
+const tagCounts = getTagCounts();
+const archive = getArchive();
+const isAdmin = Astro.locals.isAdmin;
+---
+
+<BaseLayout title={post.title!} description={post.summary ?? undefined}>
+  <Masthead active="essays" />
+
+  <main class="mx-auto max-w-6xl px-page-margin">
+    <div class="grid gap-10 py-8 md:grid-cols-[minmax(0,1fr)_220px]">
+      <article>
+        <a
+          href="/blog"
+          class="inline-flex items-center gap-1 font-mono text-mono-sm text-on-surface-variant transition-colors hover:text-primary"
+        >
+          &larr; Back to essays
+        </a>
+
+        {post.status === 'draft' && (
+          <p class="mt-4 rounded-sm border border-light-error px-3 py-2 font-mono text-mono-sm text-light-error dark:border-dark-error dark:text-dark-error">
+            DRAFT PREVIEW — this essay is not publicly visible.
+          </p>
+        )}
+
+        <header class="mt-6 border-b-[3px] border-on-background pb-6">
+          <p class="font-mono text-mono-sm text-on-surface-variant">
+            <span class="uppercase tracking-widest text-primary">Essay</span>
+            <span class="px-1">&middot;</span>
+            <time datetime={new Date(post.createdAt).toISOString()}>{formatDate(post.createdAt)}</time>
+            <span class="px-1">&middot;</span>
+            <span>{minutes} min read</span>
+          </p>
+          <h1 class="mt-3 font-display text-display-lg-mobile leading-tight md:text-headline-lg">
+            {post.title}
+          </h1>
+          {post.summary && (
+            <p class="mt-3 max-w-2xl text-body-md text-on-surface-variant">{post.summary}</p>
+          )}
+        </header>
+
+        <div class="prose prose-neutral dark:prose-invert mt-8 max-w-none prose-headings:font-display">
+          <Content components={mdxComponents} />
+        </div>
+
+        <footer class="mt-10 rule pt-5">
+          {tags.length > 0 && (
+            <ul class="flex flex-wrap gap-3 font-mono text-mono-sm">
+              {tags.map((t) => (
+                <li>
+                  <a href={`/?tag=${encodeURIComponent(t)}`} class="text-primary hover:underline">#{t}</a>
+                </li>
+              ))}
+            </ul>
+          )}
+          <dl class="mt-4 flex flex-wrap gap-x-6 gap-y-1 font-mono text-mono-sm text-on-surface-variant">
+            <div class="flex gap-2">
+              <dt>Published</dt>
+              <dd><time datetime={new Date(post.createdAt).toISOString()}>{formatDate(post.createdAt)}</time></dd>
+            </div>
+            <div class="flex gap-2">
+              <dt>Updated</dt>
+              <dd><time datetime={new Date(post.updatedAt).toISOString()}>{formatDate(post.updatedAt)}</time></dd>
+            </div>
+          </dl>
+          {isAdmin && (
+            <a
+              href={`/admin/edit/${post.id}`}
+              class="mt-3 inline-block font-mono text-label-sm uppercase tracking-widest text-on-surface-variant hover:text-primary"
+            >
+              Edit this essay
+            </a>
+          )}
+        </footer>
+      </article>
+
+      <aside class="hidden md:block">
+        <div class="sticky top-6 border-l border-outline-variant pl-6">
+          {toc.length > 0 && (
+            <nav aria-label="On this page">
+              <h2 class="font-label text-label-sm uppercase tracking-widest text-on-surface-variant">
+                On This Page
+              </h2>
+              <ul class="mt-3 space-y-2">
+                {toc.map((t) => (
+                  <li class:list={[t.depth === 3 ? 'pl-3' : '']}>
+                    <a href={`#${t.id}`} class="font-mono text-mono-sm text-on-surface-variant transition-colors hover:text-primary">
+                      {t.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <Footer tags={tagCounts} archive={archive} />
+</BaseLayout>

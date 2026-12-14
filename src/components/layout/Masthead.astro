@@ -1,0 +1,101 @@
+---
+/**
+ * Broadsheet masthead: volume kicker, dateline, wordmark, nav, utilities.
+ * Stealth rule: never renders a login/admin link. An authenticated admin
+ * sees only subtle editing affordances.
+ */
+interface Props {
+  active?: 'stream' | 'logs' | 'essays' | 'tags';
+}
+
+const { active = 'stream' } = Astro.props;
+const isAdmin = Astro.locals.isAdmin;
+
+const now = new Date();
+const dateline = now
+  .toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+  .toUpperCase();
+
+const nav = [
+  { href: '/', label: 'Stream', key: 'stream' },
+  { href: '/logs', label: 'Logs', key: 'logs' },
+  { href: '/blog', label: 'Essays', key: 'essays' },
+  { href: '/#topics', label: 'Tags', key: 'tags' },
+] as const;
+---
+
+<header class="mx-auto max-w-6xl px-page-margin pt-6">
+  <div class="flex items-center justify-between font-mono text-label-sm uppercase tracking-widest text-on-surface-variant">
+    <span>Vol. IV &middot; No. 347</span>
+    <span class="hidden sm:inline">{dateline}</span>
+    <span class="flex items-center gap-3">
+      <span class="hidden md:inline">Self-hosted edition</span>
+      <button
+        type="button"
+        data-theme-toggle
+        aria-label="Toggle theme"
+        title="Toggle theme"
+        class="flex h-7 w-7 items-center justify-center rounded-sm border border-outline-variant transition-colors duration-state-change hover:bg-surface-container-high"
+      >
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"></path>
+        </svg>
+      </button>
+      <a href="/rss.xml" aria-label="RSS feed" title="RSS" class="flex h-7 w-7 items-center justify-center rounded-sm border border-outline-variant transition-colors duration-state-change hover:bg-surface-container-high">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+          <circle cx="6" cy="18" r="2"></circle>
+          <path d="M4 10a10 10 0 0 1 10 10h-3a7 7 0 0 0-7-7z"></path>
+          <path d="M4 4a16 16 0 0 1 16 16h-3A13 13 0 0 0 4 7z"></path>
+        </svg>
+      </a>
+    </span>
+  </div>
+
+  <div class="mt-4 border-y-[3px] border-on-background py-5 text-center">
+    <a href="/" class="font-display text-display-lg-mobile leading-none tracking-tight md:text-display-lg">
+      The Daily Mind
+    </a>
+    <p class="mx-auto mt-2 max-w-xl text-body-sm text-on-surface-variant">
+      Raw logs, half-baked thoughts, and long-form MDX essays from the homelab.
+    </p>
+  </div>
+
+  <nav class="flex items-center justify-between border-b border-outline-variant py-3">
+    <ul class="flex items-center gap-5 font-label text-label-lg uppercase tracking-wider">
+      {nav.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            class:list={[
+              'transition-colors duration-state-change hover:text-primary',
+              item.key === active ? 'text-primary underline decoration-2 underline-offset-8' : 'text-on-surface-variant',
+            ]}
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+    {isAdmin && (
+      <a
+        href="/admin"
+        class="font-mono text-label-sm uppercase tracking-widest text-on-surface-variant transition-colors duration-state-change hover:text-primary"
+      >
+        Desk
+      </a>
+    )}
+  </nav>
+</header>
+
+<script is:inline>
+  document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var root = document.documentElement;
+      var dark = root.classList.toggle('dark');
+      try {
+        localStorage.setItem('dialog-theme', dark ? 'dark' : 'light');
+      } catch (e) {}
+    });
+  });
+</script>

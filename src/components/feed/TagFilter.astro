@@ -1,0 +1,34 @@
+---
+/**
+ * Filter pills: All / Logs / Essays / #tags.
+ * Pure links — zero JS.
+ */
+interface Props {
+  kind?: 'log' | 'blog';
+  tag?: string;
+  totalAll: number;
+  totalLogs: number;
+  totalEssays: number;
+  tags: { tag: string; count: number }[];
+}
+
+const { kind, tag, totalAll, totalLogs, totalEssays, tags } = Astro.props;
+
+const pill = (active: boolean) =>
+  [
+    'rounded-full border px-3 py-1 font-mono text-mono-sm transition-colors duration-state-change',
+    active
+      ? 'border-on-background bg-on-background text-background'
+      : 'border-outline-variant text-on-surface-variant hover:border-on-background hover:text-on-background',
+  ].join(' ');
+---
+
+<nav aria-label="Filters" class="flex flex-wrap items-center gap-2 border-b border-outline-variant pb-4">
+  <a href="/" class={pill(!kind && !tag)}>All ({totalAll})</a>
+  <a href="/logs" class={pill(kind === 'log')}>Logs ({totalLogs})</a>
+  <a href="/blog" class={pill(kind === 'blog')}>Essays ({totalEssays})</a>
+  <span aria-hidden="true" class="px-1 font-mono text-mono-sm text-outline">|</span>
+  {tags.map((t) => (
+    <a href={`/?tag=${encodeURIComponent(t.tag)}`} class={pill(tag === t.tag)}>#{t.tag}</a>
+  ))}
+</nav>

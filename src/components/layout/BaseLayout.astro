@@ -1,4 +1,6 @@
 ---
+import '../../styles/global.css';
+
 interface Props {
   title?: string;
   description?: string;
@@ -7,22 +9,42 @@ interface Props {
 }
 
 const {
-  title = 'dialog',
-  description = 'Raw logs, half-baked thoughts, and long-form MDX essays.',
+  title = 'The Daily Mind',
+  description = 'Raw logs, half-baked thoughts, and long-form MDX essays from the homelab.',
   noindex = false,
 } = Astro.props;
+
+const pageTitle = title === 'The Daily Mind' ? title : `${title} — The Daily Mind`;
 ---
 
 <!doctype html>
-<html lang="en" class="light">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta name="description" content={description} />
-    <title>{title}</title>
+    <title>{pageTitle}</title>
     <link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Geist:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      // Apply the persisted/preferred theme before paint to avoid a flash.
+      (function () {
+        try {
+          var stored = localStorage.getItem('dialog-theme');
+          var dark = stored
+            ? stored === 'dark'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (dark) document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body class="font-body bg-background text-on-background">
     <slot />

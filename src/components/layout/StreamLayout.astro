@@ -1,0 +1,121 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Masthead from './Masthead.astro';
+import Footer from './Footer.astro';
+import TagFilter from '../feed/TagFilter.astro';
+import StreamItem from '../feed/StreamItem.astro';
+import { countPublished, getArchive, getStream, getTagCounts } from '../../lib/queries';
+
+/**
+ * Shared reader shell for /, /logs and /blog: masthead, filter pills,
+ * the stream itself, and the colophon/topic/archive sidebar.
+ */
+interface Props {
+  kind?: 'log' | 'blog';
+  tag?: string;
+  active?: 'stream' | 'logs' | 'essays' | 'tags';
+  title?: string;
+  heading?: string;
+  limit?: number;
+}
+
+const { kind, tag, active = 'stream', title, heading, limit = 30 } = Astro.props;
+
+// Drafts appear in the stream only for the signed-in admin.
+const isAdmin = Astro.locals.isAdmin;
+const { items } = getStream({ kind, tag, limit }, isAdmin);
+const tagCounts = getTagCounts();
+const archive = getArchive();
+const totalAll = countPublished();
+const totalLogs = countPublished('log');
+const totalEssays = countPublished('blog');
+
+const contextLabel = tag
+  ? `Tagged #${tag}`
+  : kind === 'log'
+    ? 'Logs'
+    : kind === 'blog'
+      ? 'Essays'
+      : 'Stream';
+---
+
+<BaseLayout title={title ?? (heading ?? 'The Daily Mind')}>
+  <Masthead active={active} />
+
+  <main class="mx-auto max-w-6xl px-page-margin">
+    <div class="grid gap-10 py-8 md:grid-cols-[minmax(0,1fr)_260px]">
+      <div>
+        <div class="mb-6 flex items-baseline justify-between">
+          <h1 class="font-display text-headline-sm">{heading ?? contextLabel}</h1>
+          <span class="font-mono text-mono-sm text-on-surface-variant">
+            Showing {items.length} {items.length === 1 ? 'entry' : 'entries'}
+          </span>
+        </div>
+
+        <TagFilter
+          kind={kind}
+          tag={tag}
+          totalAll={totalAll}
+          totalLogs={totalLogs}
+          totalEssays={totalEssays}
+          tags={tagCounts}
+        />
+
+        {items.length === 0 ? (
+          <div class="py-16 text-center">
+            <p class="font-mono text-mono-sm text-on-surface-variant">
+              Nothing published here yet.
+            </p>
+            {isAdmin && (
+              <a href="/admin" class="mt-4 inline-block font-label text-label-lg uppercase tracking-wider text-primary hover:underline">
+                Write the first entry &rarr;
+              </a>
+            )}
+          </div>
+        ) : (
+          <div class="mt-2">
+            {items.map((post) => <StreamItem post={post} />)}
+          </div>
+        )}
+      </div>
+
+      <aside class="hidden md:block">
+        <div class="sticky top-6 space-y-8 border-l border-outline-variant pl-6">
+          <section>
+            <h2 class="font-label text-label-sm uppercase tracking-widest text-on-surface-variant">Colophon</h2>
+            <p class="mt-2 text-body-sm text-on-surface-variant">
+              A personal notebook and broadsheet running on Astro SSR + SQLite. No
+              trackers, no comments, no algorithmic feed.
+            </p>
+          </section>
+
+          <section id="topics">
+            <h2 class="font-label text-label-sm uppercase tracking-widest text-on-surface-variant">Topic Index</h2>
+            <ul class="mt-2 space-y-1 font-mono text-mono-sm">
+              {tagCounts.slice(0, 12).map((t) => (
+                <li class="flex justify-between">
+                  <a href={`/?tag=${encodeURIComponent(t.tag)}`} class="text-on-surface-variant transition-colors hover:text-primary">#{t.tag}</a>
+                  <span class="text-outline">{t.count}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section>
+            <h2 class="font-label text-label-sm uppercase tracking-widest text-on-surface-variant">Archive</h2>
+            <ul class="mt-2 space-y-1 font-mono text-mono-sm">
+              {archive.slice(0, 6).map((g) => (
+                <li class="flex justify-between text-on-surface-variant">
+                  <span>{g.label}</span>
+                  <span class="text-outline">{g.count}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <Footer tags={tagCounts} archive={archive} />
+</BaseLayout>
