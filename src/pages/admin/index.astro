@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+
+// Placeholder — the real dashboard arrives in Phase 5.
+// Middleware guarantees only a signed-in admin ever sees this page.
+import { listPosts } from '../../lib/posts';
+
+const { items } = listPosts({ limit: 10, includeDrafts: true });
+---
+
+<BaseLayout title="dialog — editorial desk" noindex>
+  <main class="mx-auto max-w-3xl px-5 py-section">
+    <h1 class="font-display text-headline-lg">Editorial Desk</h1>
+    <p class="mt-2 font-mono text-mono-sm text-on-surface-variant">
+      Phase 3 stub — dashboard UI lands in Phase 5.
+    </p>
+    <div class="mt-8 rule pt-4">
+      <p class="font-mono text-mono-sm">
+        {items.length} post(s) in the database.
+      </p>
+      <ul class="mt-4 space-y-2">
+        {items.map((p) => (
+          <li class="font-mono text-mono-sm">
+            [{p.kind}] {p.status} — {p.title ?? p.rawMdx.slice(0, 40)}
+          </li>
+        ))}
+      </ul>
+    </div>
+    <form method="post" action="/api/auth/logout" class="mt-8">
+      <button type="submit" class="rounded-sm border border-outline px-3 py-1 font-label text-label-sm uppercase tracking-wider">
+        Logout
+      </button>
+    </form>
+  </main>
+</BaseLayout>

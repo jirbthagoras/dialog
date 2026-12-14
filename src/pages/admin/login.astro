@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+
+// Stealth login: no public page links here; noindex; redirects to /admin
+// when already authenticated (handled by middleware).
+const showError = Astro.url.searchParams.has('error');
+---
+
+<BaseLayout title="dialog — admin" noindex description="Admin access.">
+  <main class="mx-auto flex min-h-dvh max-w-xs flex-col justify-center px-5">
+    <form class="space-y-4" method="post" action="/api/auth/login">
+      <p class="font-mono text-label-sm uppercase tracking-widest text-on-surface-variant">
+        Restricted
+      </p>
+      <label class="block font-label text-label-sm uppercase tracking-wider" for="password">
+        Password
+      </label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        required
+        class="w-full rounded-sm border border-outline bg-surface-container-lowest px-3 py-2 font-mono text-body-md outline-none focus:border-on-background"
+      />
+      <button
+        type="submit"
+        class="w-full rounded-sm bg-primary px-3 py-2 font-label text-label-lg uppercase tracking-wider text-on-primary transition-colors duration-state-change hover:opacity-90"
+      >
+        Enter
+      </button>
+      <p
+        class={`font-mono text-mono-sm text-light-error dark:text-dark-error ${showError ? '' : 'hidden'}`}
+        aria-live="polite"
+      >
+        Invalid password{showError ? '' : ''}
+      </p>
+    </form>
+  </main>
+</BaseLayout>

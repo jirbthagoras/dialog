@@ -4,6 +4,8 @@ import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import * as schema from './schema';
+// Load .env before reading DATA_DIR (the standalone server has no env inlining).
+import '../lib/env';
 
 /**
  * Resolve the persistent data directory. Defaults to `./data` relative to
