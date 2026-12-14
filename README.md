@@ -1,0 +1,48 @@
+# dialog
+
+A minimalist, ultra-lightweight, self-hosted personal publishing platform merging:
+
+- **Log Mode** — frictionless micro-posts (one click, no title/slug/frontmatter)
+- **Blog Mode** — long-form MDX essays with custom components + Shiki highlighting
+
+See [`personal-log-mdx-blog-platform-prd.md`](./personal-log-mdx-blog-platform-prd.md) for the full spec.
+
+## Stack
+
+| Layer | Tech |
+| :--- | :--- |
+| Framework | Astro (`output: 'server'`) + `@astrojs/node` (`standalone`) |
+| UI islands | React (`@astrojs/react`) — public pages are zero-JS by default |
+| DB | SQLite via `better-sqlite3` (WAL) + Drizzle ORM |
+| MDX | `@mdx-js/mdx` compile-on-write / run-on-read |
+| Highlighting | `rehype-pretty-code` (Shiki, `github-dark-dimmed`) |
+| Media | `sharp` (`concurrency(1)`) → WebP under `data/uploads/` |
+| Styling | Tailwind CSS v4 (`@tailwindcss/vite`) + `@tailwindcss/typography` |
+
+## Design system
+
+Tokens extracted from the Stitch project *Minimalist Editorial Journal* ("The Daily Mind") and encoded in `src/styles/global.css` (`@theme`):
+
+- **Colors:** crimson primary `#851122`, warm gray surfaces, full light+dark palettes (`.dark` on `<html>`)
+- **Fonts:** Oswald (display/headline) · Geist (body) · Roboto Mono (mono/label)
+- **Layout:** hairline rules (`rule`, `rule-thick` utilities), broadsheet masthead
+
+## Getting started
+
+```bash
+cp .env.example .env      # fill in ADMIN_PASSWORD_HASH + SESSION_SECRET
+pnpm install
+pnpm db:generate          # regenerate drizzle/ migrations when schema changes
+pnpm dev                  # boot — migrations auto-apply, data/ auto-created
+pnpm build && pnpm start  # production (standalone node server)
+```
+
+Data lives in `data/` (gitignored): `app.db` + `uploads/`.
+
+## Phase status
+
+- [x] **Phase 1** — Foundation & database (Astro SSR, Tailwind v4, Drizzle schema + migrations, boot smoke test)
+- [ ] **Phase 2** — MDX engine, template, media pipeline
+- [ ] **Phase 3** — Auth + posts CRUD/import API
+- [ ] **Phase 4** — Public reader UI
+- [ ] **Phase 5** — Admin composer UI

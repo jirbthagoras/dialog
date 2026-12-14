@@ -1,0 +1,18 @@
+# dependencies
+node_modules/
+
+# build
+dist/
+.astro/
+
+# data (local persistence — never commit)
+data/
+
+# env
+.env
+.env.*
+!.env.example
+
+# logs & misc
+*.log
+.DS_Store

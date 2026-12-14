@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import { db } from '../db';
+
+// Phase 1 smoke test: the data dir + DB must be booted. Table may be empty.
+const { sql } = await import('drizzle-orm');
+const row = db.get<{ c: number }>(sql`select count(*) as c from posts`);
+---
+
+<BaseLayout title="dialog — stream">
+  <main class="mx-auto max-w-prose px-5 py-section">
+    <header class="mb-8">
+      <p class="font-mono text-label-sm uppercase tracking-widest text-on-surface-variant">
+        Vol. I &middot; No. 001
+      </p>
+      <h1 class="font-display text-display-lg-mobile md:text-display-lg leading-tight">
+        dialog
+      </h1>
+      <p class="mt-2 text-body-md text-on-surface-variant">
+        Raw logs, half-baked thoughts, and long-form MDX essays.
+      </p>
+    </header>
+
+    <div class="rule-thick pt-4">
+      <p class="font-mono text-mono-sm">
+        ✅ Phase 1 bootstrap: DB connected — posts table has {row?.c ?? 0} row(s).
+      </p>
+    </div>
+  </main>
+</BaseLayout>

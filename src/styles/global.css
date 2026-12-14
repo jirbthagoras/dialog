@@ -1,0 +1,249 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+/*
+ * ── "The Daily Mind" design tokens ──────────────────────────────────────────
+ * Extracted from the Stitch project "Minimalist Editorial Journal".
+ * Material-style light/dark palettes, Oswald / Geist / Roboto Mono type system.
+ * ────────────────────────────────────────────────────────────────────────────
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* light palette */
+  --color-light-primary: #851122;
+  --color-light-on-primary: #ffffff;
+  --color-light-primary-container: #a62c37;
+  --color-light-on-primary-container: #ffc3c2;
+  --color-light-secondary: #576062;
+  --color-light-on-secondary: #ffffff;
+  --color-light-secondary-container: #dbe4e6;
+  --color-light-on-secondary-container: #5d6668;
+  --color-light-tertiary: #004c42;
+  --color-light-on-tertiary: #ffffff;
+  --color-light-tertiary-container: #006659;
+  --color-light-on-tertiary-container: #91e1d0;
+  --color-light-error: #ba1a1a;
+  --color-light-on-error: #ffffff;
+  --color-light-error-container: #ffdad6;
+  --color-light-on-error-container: #93000a;
+  --color-light-background: #f9f9fa;
+  --color-light-on-background: #1a1c1d;
+  --color-light-surface: #f9f9fa;
+  --color-light-surface-dim: #dadadb;
+  --color-light-surface-bright: #f9f9fa;
+  --color-light-surface-container-lowest: #ffffff;
+  --color-light-surface-container-low: #f3f3f4;
+  --color-light-surface-container: #eeeeef;
+  --color-light-surface-container-high: #e8e8e9;
+  --color-light-surface-container-highest: #e2e2e3;
+  --color-light-on-surface: #1a1c1d;
+  --color-light-surface-variant: #fcdbda;
+  --color-light-on-surface-variant: #584141;
+  --color-light-outline: #8b7170;
+  --color-light-outline-variant: #dfbfbe;
+  --color-light-inverse-surface: #2f3132;
+  --color-light-inverse-on-surface: #f1f0f2;
+  --color-light-inverse-primary: #ffb3b3;
+
+  /* dark palette */
+  --color-dark-primary: #ffb3b3;
+  --color-dark-on-primary: #680014;
+  --color-dark-primary-container: #a62c37;
+  --color-dark-on-primary-container: #ffc3c2;
+  --color-dark-secondary: #bfc8ca;
+  --color-dark-on-secondary: #293234;
+  --color-dark-secondary-container: #424b4c;
+  --color-dark-on-secondary-container: #b1babc;
+  --color-dark-tertiary: #86d5c5;
+  --color-dark-on-tertiary: #003730;
+  --color-dark-tertiary-container: #006659;
+  --color-dark-on-tertiary-container: #91e1d0;
+  --color-dark-error: #ffb4ab;
+  --color-dark-on-error: #690005;
+  --color-dark-error-container: #93000a;
+  --color-dark-on-error-container: #ffdad6;
+  --color-dark-background: #121415;
+  --color-dark-on-background: #e2e2e3;
+  --color-dark-surface: #121415;
+  --color-dark-surface-dim: #121415;
+  --color-dark-surface-bright: #38393a;
+  --color-dark-surface-container-lowest: #0c0e0f;
+  --color-dark-surface-container-low: #1a1c1d;
+  --color-dark-surface-container: #1e2021;
+  --color-dark-surface-container-high: #282a2b;
+  --color-dark-surface-container-highest: #333536;
+  --color-dark-on-surface: #e2e2e3;
+  --color-dark-surface-variant: #584141;
+  --color-dark-on-surface-variant: #dfbfbe;
+  --color-dark-outline: #a78a89;
+  --color-dark-outline-variant: #584141;
+  --color-dark-inverse-surface: #e2e2e3;
+  --color-dark-inverse-on-surface: #2f3132;
+  --color-dark-inverse-primary: #ac313b;
+
+  /* semantic tokens (switch via .dark on <html>) */
+  --color-primary: var(--color-light-primary);
+  --color-on-primary: var(--color-light-on-primary);
+  --color-background: var(--color-light-background);
+  --color-on-background: var(--color-light-on-background);
+  --color-surface: var(--color-light-surface);
+  --color-on-surface: var(--color-light-on-surface);
+  --color-surface-variant: var(--color-light-surface-variant);
+  --color-on-surface-variant: var(--color-light-on-surface-variant);
+  --color-outline: var(--color-light-outline);
+  --color-outline-variant: var(--color-light-outline-variant);
+  --color-error: var(--color-light-error);
+  --color-surface-container: var(--color-light-surface-container);
+  --color-surface-container-low: var(--color-light-surface-container-low);
+  --color-surface-container-high: var(--color-light-surface-container-high);
+
+  /* radius */
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-DEFAULT: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-full: 9999px;
+
+  /* spacing */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 48px;
+  --spacing-page-margin: 20px;
+
+  /* type */
+  --font-display: 'Oswald', sans-serif;
+  --font-headline: 'Oswald', sans-serif;
+  --font-body: 'Geist', sans-serif;
+  --font-mono: 'Roboto Mono', monospace;
+  --font-label: 'Roboto Mono', monospace;
+
+  --text-display-lg: 48px;
+  --text-display-lg--line-height: 52px;
+  --text-display-lg--letter-spacing: -0.5px;
+  --text-display-lg--font-weight: 700;
+
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 36px;
+  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-display-lg-mobile--font-weight: 700;
+
+  --text-headline-lg: 32px;
+  --text-headline-lg--line-height: 38px;
+  --text-headline-lg--letter-spacing: -0.25px;
+  --text-headline-lg--font-weight: 600;
+
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 30px;
+  --text-headline-md--font-weight: 600;
+
+  --text-headline-sm: 20px;
+  --text-headline-sm--line-height: 26px;
+  --text-headline-sm--font-weight: 500;
+
+  --text-body-lg: 17px;
+  --text-body-lg--line-height: 28px;
+  --text-body-md: 15px;
+  --text-body-md--line-height: 24px;
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 20px;
+
+  --text-mono-md: 14px;
+  --text-mono-md--line-height: 22px;
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 18px;
+  --text-mono-sm--letter-spacing: 0.2px;
+
+  --text-label-lg: 13px;
+  --text-label-lg--line-height: 18px;
+  --text-label-lg--letter-spacing: 0.4px;
+  --text-label-lg--font-weight: 500;
+
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.5px;
+  --text-label-sm--font-weight: 500;
+
+  /* motion */
+  --duration-state-change: 100ms;
+  --duration-surface-enter: 180ms;
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Dark mode: remap the semantic tokens. */
+.dark {
+  --color-primary: var(--color-dark-primary);
+  --color-on-primary: var(--color-dark-on-primary);
+  --color-background: var(--color-dark-background);
+  --color-on-background: var(--color-dark-on-background);
+  --color-surface: var(--color-dark-surface);
+  --color-on-surface: var(--color-dark-on-surface);
+  --color-surface-variant: var(--color-dark-surface-variant);
+  --color-on-surface-variant: var(--color-dark-on-surface-variant);
+  --color-outline: var(--color-dark-outline);
+  --color-outline-variant: var(--color-dark-outline-variant);
+  --color-error: var(--color-dark-error);
+  --color-surface-container: var(--color-dark-surface-container);
+  --color-surface-container-low: var(--color-dark-surface-container-low);
+  --color-surface-container-high: var(--color-dark-surface-container-high);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    background-color: var(--color-background);
+    color: var(--color-on-background);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  ::selection {
+    background-color: var(--color-light-surface-variant);
+    color: var(--color-light-on-surface);
+  }
+}
+
+/* Hairline editorial rules — the signature of the broadsheet look. */
+@utility rule {
+  border-top: 1px solid var(--color-outline-variant);
+}
+
+@utility rule-thick {
+  border-top: 3px solid var(--color-on-background);
+}
+
+/* Shiki output produced at write time by rehype-pretty-code. */
+.prose pre {
+  overflow-x: auto;
+  border-radius: var(--radius-DEFAULT);
+}
+
+.prose code[data-line-numbers] > [data-line]::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 1.5rem;
+  margin-right: 1rem;
+  text-align: right;
+  color: var(--color-on-surface-variant);
+}
+
+.prose [data-rehype-pretty-code-title] {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  padding: 0.35rem 0.75rem;
+  border-top-left-radius: var(--radius-DEFAULT);
+  border-top-right-radius: var(--radius-DEFAULT);
+  background-color: var(--color-surface-container-high);
+  color: var(--color-on-surface-variant);
+}

@@ -1,0 +1,30 @@
+---
+interface Props {
+  title?: string;
+  description?: string;
+  /** When true, emit <meta name="robots" content="noindex, nofollow"> (admin pages). */
+  noindex?: boolean;
+}
+
+const {
+  title = 'dialog',
+  description = 'Raw logs, half-baked thoughts, and long-form MDX essays.',
+  noindex = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml" />
+  </head>
+  <body class="font-body bg-background text-on-background">
+    <slot />
+  </body>
+</html>
